@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Cleaner - Ekstrak Domain dari URL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .main-box {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 2px solid #e0e0e0;
+            background: #f5f5f5;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: none;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #11998e;
+            border-color: #11998e;
+        }
+
+        .tab-btn:hover {
+            background: #e8f5e9;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            border: 2px solid #e0e0e0;
+            border-radius: 0 0 10px 10px;
+            padding: 15px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #11998e;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #11998e;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0d7d73;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #11998e;
+            border: 2px solid #11998e;
+        }
+
+        .btn-outline:hover {
+            background: #e8f5e9;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a5a;
+        }
+
+        .result-info {
+            margin-top: 15px;
+            padding: 12px 16px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #2e7d32;
+            display: none;
+        }
+
+        .result-info.show {
+            display: block;
+        }
+
+        .count {
+            font-weight: 700;
+        }
+
+        .upload-box {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-box:hover {
+            border-color: #11998e;
+            background: #f9f9f9;
+        }
+
+        .upload-box.dragover {
+            border-color: #11998e;
+            background: #e8f5e9;
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Domain Cleaner</h1>
+        <p class="subtitle">Ekstrak domain dari daftar URL — bersihkan dan rapikan</p>
+
+        <!-- Upload Area -->
+        <div class="upload-box" id="uploadBox">
+            <span class="upload-icon">📂</span>
+            <strong>Upload file .txt</strong> atau drag & drop di sini<br>
+            <small style="color: #999;">atau paste manual di bawah</small>
+            <input type="file" id="fileInput" accept=".txt">
+        </div>
+
+        <!-- Main Editor -->
+        <div class="main-box">
+            <!-- Tab: Input / Output -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('input')" id="inputTabBtn">📥 Input</button>
+                <button class="tab-btn" onclick="switchTab('output')" id="outputTabBtn">📤 Hasil</button>
+            </div>
+
+            <!-- Input Textarea -->
+            <textarea 
+                id="inputText" 
+                placeholder="Paste daftar URL di sini...&#10;&#10;Contoh:&#10;https://google.com/api.php&#10;https://www.detik.com/news/read/123&#10;http://sub.domain.co.id/path/file.html&#10;google.com&#10;www.wikipedia.org"
+            ></textarea>
+
+            <!-- Output Textarea (hidden by default) -->
+            <textarea 
+                id="outputText" 
+                style="display: none;" 
+                readonly 
+                placeholder="Hasil domain bersih akan muncul di sini..."
+            ></textarea>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="cleanDomains()">
+                    ✨ Bersihkan Domain
+                </button>
+                <button class="btn btn-outline" onclick="copyOutput()">
+                    📋 Copy Hasil
+                </button>
+                <button class="btn btn-secondary" onclick="downloadResult()">
+                    💾 Download .txt
+                </button>
+                <button class="btn btn-danger" onclick="clearAll()">
+                    🗑️ Hapus Semua
+                </button>
+            </div>
+
+            <!-- Info -->
+            <div class="result-info" id="resultInfo">
+                ✅ <span class="count" id="inputCount">0</span> baris input → 
+                <span class="count" id="outputCount">0</span> domain bersih dihasilkan
+                <span id="duplicateInfo" style="display: none;"> | 🔄 <span id="dupCount">0</span> duplikat dihapus</span>
+            </div>
+        </div>
+
+        <p class="footer-note">
+            💡 Support: https://, http://, www, subdomain, path, query params → semua dibersihkan jadi domain utama
+        </p>
+    </div>
+
+    <script>
+        let currentTab = 'input';
+        let rawDomains = [];
+        let cleanedDomains = [];
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const inputTabBtn = document.getElementById('inputTabBtn');
+            const outputTabBtn = document.getElementById('outputTabBtn');
+
+            if (tab === 'input') {
+                inputText.style.display = 'block';
+                outputText.style.display = 'none';
+                inputTabBtn.classList.add('active');
+                outputTabBtn.classList.remove('active');
+            } else {
+                inputText.style.display = 'none';
+                outputText.style.display = 'block';
+                inputTabBtn.classList.remove('active');
+                outputTabBtn.classList.add('active');
+                outputText.value = cleanedDomains.join('\n');
+            }
+        }
+
+        // Fungsi utama: membersihkan domain
+        function cleanDomains() {
+            const inputText = document.getElementById('inputText').value.trim();
+            
+            if (!inputText) {
+                alert('⚠️ Masukkan daftar URL terlebih dahulu');
+                return;
+            }
+
+            // Split per baris
+            rawDomains = inputText.split('\n')
+                .map(line => line.trim())
+                .filter(line => line !== '');
+
+            // Proses setiap baris
+            cleanedDomains = rawDomains.map(line => extractDomain(line));
+
+            // Hapus duplikat
+            const beforeDedup = cleanedDomains.length;
+            cleanedDomains = [...new Set(cleanedDomains)];
+            const duplicatesRemoved = beforeDedup - cleanedDomains.length;
+
+            // Update output textarea
+            const outputText = document.getElementById('outputText');
+            outputText.value = cleanedDomains.join('\n');
+
+            // Update info
+            updateInfo(rawDomains.length, cleanedDomains.length, duplicatesRemoved);
+
+            // Switch ke tab hasil
+            switchTab('output');
+        }
+
+        // Fungsi ekstrak domain
+        function extractDomain(url) {
+            let domain = url.trim();
+
+            // Hapus protokol (https://, http://, ftp://, dll)
+            domain = domain.replace(/^(https?:\/\/|ftp:\/\/)/i, '');
+
+            // Hapus www.
+            domain = domain.replace(/^www\./i, '');
+
+            // Hapus semua setelah slash pertama (path, query, fragment)
+            if (domain.includes('/')) {
+                domain = domain.split('/')[0];
+            }
+
+            // Hapus port number jika ada (contoh: domain.com:8080)
+            if (domain.includes(':')) {
+                // Cek apakah setelah : adalah angka (port)
+                const portMatch = domain.match(/^(.+):\d+$/);
+                if (portMatch) {
+                    domain = portMatch[1];
+                }
+            }
+
+            // Hapus spasi dan karakter aneh di awal/akhir
+            domain = domain.trim();
+
+            // Hapus @ jika ada (untuk handle email atau user:pass@domain)
+            if (domain.includes('@')) {
+                domain = domain.split('@').pop();
+            }
+
+            return domain;
+        }
+
+        // Copy hasil ke clipboard
+        function copyOutput() {
+            const outputText = document.getElementById('outputText').value;
+            
+            if (!outputText) {
+                alert('⚠️ Tidak ada hasil untuk dicopy. Jalankan "Bersihkan Domain" terlebih dahulu.');
+                return;
+            }
+
+            navigator.clipboard.writeText(outputText).then(() => {
+                // Temporary feedback
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Tercopy!';
+                btn.style.background = '#4caf50';
+                btn.style.color = 'white';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }, 1500);
+            }).catch(() => {
+                // Fallback
+                const outputTextarea = document.getElementById('outputText');
+                outputTextarea.select();
+                document.execCommand('copy');
+                alert('✅ Hasil dicopy ke clipboard!');
+            });
+        }
+
+        // Download hasil sebagai file .txt
+        function downloadResult() {
+            if (cleanedDomains.length === 0) {
+                alert('⚠️ Jalankan "Bersihkan Domain" terlebih dahulu');
+                return;
+            }
+
+            const blob = new Blob([cleanedDomains.join('\n')], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'domain_bersih_' + new Date().toISOString().slice(0, 10) + '.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Hapus semua
+        function clearAll() {
+            if (confirm('Yakin ingin menghapus semua input dan hasil?')) {
+                document.getElementById('inputText').value = '';
+                document.getElementById('outputText').value = '';
+                rawDomains = [];
+                cleanedDomains = [];
+                updateInfo(0, 0, 0);
+                switchTab('input');
+                document.getElementById('fileInput').value = '';
+            }
+        }
+
+        // Update info hasil
+        function updateInfo(inputTotal, outputTotal, duplicates) {
+            const resultInfo = document.getElementById('resultInfo');
+            const inputCount = document.getElementById('inputCount');
+            const outputCount = document.getElementById('outputCount');
+            const duplicateInfo = document.getElementById('duplicateInfo');
+            const dupCount = document.getElementById('dupCount');
+
+            resultInfo.classList.add('show');
+            inputCount.textContent = inputTotal;
+            outputCount.textContent = outputTotal;
+
+            if (duplicates > 0) {
+                duplicateInfo.style.display = 'inline';
+                dupCount.textContent = duplicates;
+            } else {
+                duplicateInfo.style.display = 'none';
+            }
+        }
+
+        // FILE UPLOAD HANDLING
+        const fileInput = document.getElementById('fileInput');
+        const uploadBox = document.getElementById('uploadBox');
+
+        uploadBox.addEventListener('click', (e) => {
+            if (e.target !== fileInput) {
+                fileInput.click();
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) loadFile(file);
+        });
+
+        // Drag & drop
+        uploadBox.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+
+        uploadBox.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) loadFile(file);
+        });
+
+        function loadFile(file) {
+            if (!file.name.toLowerCase().endsWith('.txt')) {
+                alert('⚠️ Hanya file .txt yang didukung');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('inputText').value = e.target.result;
+                // Auto-clean
+                cleanDomains();
+            };
+            reader.onerror = function() {
+                alert('❌ Gagal membaca file');
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
